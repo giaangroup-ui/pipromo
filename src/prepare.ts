@@ -13,6 +13,20 @@ async function decode(b: Blob): Promise<AudioBuffer | undefined> {
   try { return await new OfflineAudioContext(2, 1, SR).decodeAudioData(await b.arrayBuffer()); } catch { return undefined; }
 }
 
+/** Cắt khoảng lặng đầu/cuối (giọng TTS đôi khi kèm vài giây im lặng). */
+export function trimSilence(b: AudioBuffer, thr = 0.012, pad = 0.08): AudioBuffer {
+  const chs = Array.from({ length: b.numberOfChannels }, (_, i) => b.getChannelData(i));
+  const loud = (i: number) => chs.some((c) => Math.abs(c[i]) > thr);
+  let s = 0, e = b.length - 1;
+  while (s < e && !loud(s)) s++;
+  while (e > s && !loud(e)) e--;
+  s = Math.max(0, s - Math.round(pad * b.sampleRate)); e = Math.min(b.length - 1, e + Math.round(pad * 2 * b.sampleRate));
+  if (e - s < b.sampleRate * 0.2) return b;
+  const out = new AudioBuffer({ length: e - s + 1, numberOfChannels: b.numberOfChannels, sampleRate: b.sampleRate });
+  chs.forEach((c, i) => out.copyToChannel(c.subarray(s, e + 1), i));
+  return out;
+}
+
 export async function loadFonts() {
   await Promise.all(['400', '500', '600', '700', '800'].map((w) => document.fonts.load(w + ' 40px "Be Vietnam Pro"', 'Tiếng Việt ĐẤT Ở')));
 }
@@ -43,11 +57,11 @@ export async function prepare(p: Project, brands: Brands, W: number, H: number, 
   status('Đang xử lý âm thanh…');
   const voices = new Map<string, AudioBuffer>(); const clipAudio = new Map<string, AudioBuffer>();
   for (const s of scenes) {
-    if (s.ttsId && s.ttsText === s.narration.trim()) { const b = await getBlob(s.ttsId); const ab = b && (await decode(b)); if (ab) voices.set(s.id, ab); }
+    if (s.ttsId && s.ttsText === s.narration.trim()) { const b = await getBlob(s.ttsId); const ab = b && (await decode(b)); if (ab) voices.set(s.id, trimSilence(ab)); }
     if (s.type === 'interview' && s.assetIds[0]) { const b = await getBlob(s.assetIds[0]); const ab = b && (await decode(b)); if (ab) clipAudio.set(s.id, ab); }
   }
   let customVoice: AudioBuffer | undefined, customMusic: AudioBuffer | undefined;
-  if (p.voice.customId) { const b = await getBlob(p.voice.customId); if (b) customVoice = await decode(b); }
+  if (p.voice.customId) { const b = await getBlob(p.voice.customId); if (b) { const ab = await decode(b); customVoice = ab && trimSilence(ab); } }
   if (p.music.customId) { const b = await getBlob(p.music.customId); if (b) customMusic = await decode(b); }
 
   const timeline: TimedScene[] = []; let t = 0;

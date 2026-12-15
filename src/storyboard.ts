@@ -30,7 +30,7 @@ export function buildScenes(p: Project): Scene[] {
 }
 
 export const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
-export const MIN_DUR: Record<string, number> = { intro: 5, map: 9, figures: 5, gallery: 6, flycam: 5, plan: 5, clip: 4, interview: 4, outro: 4.5 };
+export const MIN_DUR: Record<string, number> = { intro: 5, map: 11, figures: 5, gallery: 6, flycam: 5, plan: 5, clip: 4, interview: 4, outro: 4.5 };
 
 /** Gợi ý thời lượng (giây) khi chưa có giọng đọc. */
 export function estimateDur(s: Scene, clipDur?: number): number {

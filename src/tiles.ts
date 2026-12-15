@@ -64,7 +64,7 @@ export async function prepareMap(m: ProjectMap, W: number, H: number, onProgress
     if (r.ok / r.total > 0.7 || zDetail <= 14) break;
     zDetail--;
   }
-  const zEnd = Math.min(fitZ, zDetail + 0.4);
+  const zEnd = Math.min(fitZ, zDetail + 1.1); // cho phép phóng to ảnh tối đa ~2,1 lần khi vùng đó thiếu ảnh chi tiết
   const zStart = zEnd - 4.5;
   const levels: number[] = [];
   for (let L = zDetail - 1; L >= Math.floor(zStart) - 1; L--) levels.push(L);

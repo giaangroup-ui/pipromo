@@ -346,6 +346,7 @@ function viewExport(v: HTMLElement) {
         const pr = await prepare(P, brands, W, H, (m, f) => setProg(f ?? 0, a + ': ' + m));
         setProg(0, a + ': Đang trộn âm thanh…'); const audio = await mixAudio(pr);
         const res = await exportMp4(pr, audio, (f, m) => setProg(f, a + ': ' + m), abort.signal); pr.cleanup();
+        (window as any).__pipromo.lastTimeline = pr.rc.timeline.map((x) => x.scene.id + '@' + x.start.toFixed(1) + '+' + x.dur.toFixed(1) + (x.voiceDur ? ' v' + x.voiceDur.toFixed(1) : '')).join(' | ');
         const name = 'pipromo-' + slug(P.name) + '-' + a.replace(':', 'x') + '.mp4';
         lastResults = lastResults.filter((r) => r.aspect !== a); lastResults.push({ aspect: a, url: URL.createObjectURL(res.blob), res, name }); drawResults();
         toast('Đã xuất video ' + a, 'ok');

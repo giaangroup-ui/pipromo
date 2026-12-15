@@ -81,4 +81,5 @@ test('Xuất video mẫu 9:16 và 16:9 (AI kịch bản + giọng đọc nếu c
     console.log('Saved', OUT + '/' + dl.suggestedFilename());
   }
   await page.screenshot({ path: SHOTS + '/desktop-6-da-xuat.png', fullPage: true });
+  console.log('Timeline:', await page.evaluate(() => (window as any).__pipromo.lastTimeline));
 });

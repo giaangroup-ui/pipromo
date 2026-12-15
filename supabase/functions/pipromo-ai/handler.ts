@@ -137,9 +137,9 @@ async function doTts(b: any) {
   const text = clip(b.text, 700);
   if (!text) return { status: 400, body: { error: 'Chưa có nội dung đọc' } };
   const voice = VOICES.includes(String(b.voice)) ? String(b.voice) : 'Charon';
-  const style = clip(b.style, 160) || 'Đọc bằng giọng thuyết minh phóng sự truyền hình tiếng Việt, rõ ràng, truyền cảm, tốc độ vừa phải';
+  // Không ghép câu chỉ dẫn giọng vào nội dung: một số mô hình TTS đọc luôn câu chỉ dẫn; systemInstruction không được hỗ trợ.
   const res = await withModels(TTS_MODELS, {
-    contents: [{ parts: [{ text: style + ': ' + text }] }],
+    contents: [{ parts: [{ text }] }],
     generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } },
   });
   if ('error' in res) return { status: res.status, body: { error: res.error } };
